@@ -1,0 +1,330 @@
+phases:
+  parse-lineup:
+    mode: agent
+    agent: lineup-reader
+    directive: |
+      Parse the show lineup from input/lineup.yaml.
+
+      Read the file using the filesystem tool. Extract every segment with its:
+      - id, title, type (live/package/commercial/bumper/credits)
+      - planned_duration_seconds
+      - requires_roles: list of crew roles needed (anchor, reporter, camera-op, etc.)
+      - equipment: list of equipment items needed
+      - guests: any guests appearing in this segment
+      - special_requirements: live shot, remote feed, graphics key, lower-third, etc.
+
+      Validate the lineup:
+      - All durations are positive integers
+      - Segment IDs are unique
+      - Required roles are recognized (compare against config/crew-roster.yaml role types)
+      - Total planned runtime is within 10% of show slot length (read config/show-template.yaml)
+
+      If validation fails, write output/validation-errors.json with detailed errors and STOP.
+      If validation passes, write output/parsed-lineup.json with the structured segment data.
+
+      Output format:
+      {
+        "show_id": "...",
+        "air_date": "...",
+        "slot_seconds": 3600,
+        "segment_count": 12,
+        "segments": [...],
+        "validation_errors": []
+      }
+    capabilities:
+      mutates_state: true
+      writes_files: true
+
+  calculate-runtimes:
+    mode: command
+    command:
+      program: python3
+      args:
+        - "-c"
+        - |
+          import json, sys, os
+
+          with open('output/parsed-lineup.json') as f:
+              lineup = json.load(f)
+
+          slot = lineup['slot_seconds']
+          segments = lineup['segments']
+
+          result = []
+          cursor = 0
+          warnings = []
+
+          for seg in segments:
+              dur = seg['planned_duration_seconds']
+              start = cursor
+              end = cursor + dur
+              result.append({
+                  'segment_id': seg['id'],
+                  'title': seg['title'],
+                  'type': seg['type'],
+                  'start_seconds': start,
+                  'end_seconds': end,
+                  'duration_seconds': dur,
+                  'start_tc': f"{start//3600:02d}:{(start%3600)//60:02d}:{start%60:02d}",
+                  'end_tc': f"{end//3600:02d}:{(end%3600)//60:02d}:{end%60:02d}",
+              })
+              cursor = end
+
+          total = cursor
+          overrun = total - slot
+          pct = (total / slot * 100) if slot > 0 else 0
+
+          # Identify natural break windows (after package segments before commercials)
+          break_windows = []
+          for i, seg in enumerate(result):
+              if seg['type'] == 'commercial':
+                  break_windows.append({'after_segment': result[i-1]['segment_id'] if i > 0 else None,
+                                        'tc': seg['start_tc']})
+
+          if abs(overrun) > 120:
+              severity = 'critical' if abs(overrun) > 300 else 'warning'
+              warnings.append({
+                  'type': 'runtime_overrun' if overrun > 0 else 'runtime_underrun',
+                  'severity': severity,
+                  'delta_seconds': overrun,
+                  'message': f"Total runtime {total}s vs slot {slot}s ({overrun:+d}s, {pct:.1f}%)"
+              })
+
+          output = {
+              'slot_seconds': slot,
+              'total_runtime_seconds': total,
+              'overrun_seconds': overrun,
+              'runtime_pct': round(pct, 1),
+              'segments': result,
+              'break_windows': break_windows,
+              'warnings': warnings
+          }
+
+          os.makedirs('output', exist_ok=True)
+          with open('output/runtimes.json', 'w') as f:
+              json.dump(output, f, indent=2)
+
+          print(f"Runtime calculation complete: {total}s total ({overrun:+d}s vs {slot}s slot)")
+          print(f"Segments: {len(result)}, Break windows: {len(break_windows)}, Warnings: {len(warnings)}")
+          if warnings:
+              for w in warnings:
+                  print(f"  [{w['severity'].upper()}] {w['message']}")
+      cwd_mode: task_root
+      timeout_secs: 60
+
+  assign-crew:
+    mode: agent
+    agent: crew-assigner
+    directive: |
+      Assign crew members to all segments in the broadcast schedule.
+
+      Read these files:
+      - config/crew-roster.yaml (available crew, skills, availability, union status)
+      - config/union-rules.yaml (max shift hours, minimum breaks, overtime rules)
+      - output/parsed-lineup.json (segments with required roles)
+      - output/runtimes.json (exact start/end times for each segment)
+
+      Assignment algorithm:
+      1. For each segment, find the list of required roles.
+      2. For each required role, find crew members with that skill who are:
+         a. Available during the segment's time window (from runtimes.json)
+         b. Not already assigned to an overlapping segment
+         c. Have remaining shift hours (won't exceed max_shift_hours with this assignment)
+         d. Have minimum break time since their last assignment
+      3. Prefer crew members with fewer total assignments (spread load evenly).
+      4. If no valid crew member available for a role, mark it as unresolved.
+
+      Call time = segment start - 30 minutes (for setup).
+      Wrap time = segment end + 15 minutes (for breakdown).
+
+      Write output/crew-schedule.json:
+      {
+        "assignments": [
+          { "segment_id", "role", "crew_member_id", "crew_name",
+            "call_time", "wrap_time", "segment_start_tc", "segment_end_tc" }
+        ],
+        "crew_summary": [
+          { "crew_member_id", "name", "total_segments", "total_hours", "overtime_risk" }
+        ],
+        "unresolved_conflicts": [
+          { "segment_id", "role", "reason" }
+        ]
+      }
+    capabilities:
+      mutates_state: true
+      writes_files: true
+
+  generate-rundown:
+    mode: agent
+    agent: rundown-generator
+    directive: |
+      Build the complete broadcast rundown from the parsed schedule data.
+
+      Read:
+      - output/runtimes.json (segment timing with TC)
+      - output/crew-schedule.json (talent assignments per segment)
+      - config/show-template.yaml (show format preferences, transition defaults)
+
+      For each segment, create a rundown row with:
+      - Page/cue number (format: A1, A2, B1... where letter changes at each commercial break)
+      - Segment title and abbreviated slug (≤20 chars)
+      - Type tag: LIVE / PKG / COMM / BUMP / CRED
+      - On-camera talent (anchor name or "N/A" for packages)
+      - Estimated duration (MM:SS format)
+      - Running time (cumulative TC from top of show)
+      - Back-time (TC to end of show)
+      - Transition: CUT / DISSOLVE / VO / LIVE-TO-TAPE
+      - Notes: graphics, lower-third names, live shot location, prompter on/off
+
+      Commercial break rows must include: spot count, total break duration, network cue time.
+      Add BUMP rows before every commercial break and after every commercial break.
+      Final row must bring total to exactly slot_seconds (add PAD or extend CRED if needed).
+
+      Write two files:
+      1. output/rundown.json — structured data for downstream tools
+      2. output/rundown.md — formatted markdown table, print-ready
+
+      The markdown table must have clear column headers and consistent column widths.
+      Flag any segment running >120s over its planned duration with a ⚠️ marker.
+    capabilities:
+      mutates_state: true
+      writes_files: true
+
+  resolve-conflicts:
+    mode: agent
+    agent: conflict-resolver
+    directive: |
+      Perform a full conflict scan of the current broadcast schedule and resolve what you can.
+
+      Read all files in output/: parsed-lineup.json, runtimes.json, crew-schedule.json,
+      rundown.json. Also read config/union-rules.yaml and config/equipment-inventory.yaml.
+
+      Check for these conflict types:
+
+      1. CREW DOUBLE-BOOKING: Any crew member assigned to segments with overlapping
+         time windows (including call_time/wrap_time). Compare all assignments pairwise.
+
+      2. EQUIPMENT CONFLICT: Any equipment item needed by overlapping segments when
+         only one unit is available. Cross-reference equipment-inventory.yaml quantities.
+
+      3. OVERTIME VIOLATION: Any crew member's total shift (first call to last wrap)
+         exceeds their max_shift_hours from the union rules.
+
+      4. MISSING ROLE: Any segment in parsed-lineup.json that has a required role with
+         no corresponding assignment in crew-schedule.json.
+
+      5. SHORT TURNAROUND: Less than minimum_break_minutes from crew-rules between a
+         crew member's wrap time and next call time.
+
+      6. RUNTIME OVERRUN: Total show runtime (from runtimes.json) exceeds slot by >120s.
+
+      For each conflict: auto-resolve if possible (swap to available crew, shift a break by
+      ≤5 min, split equipment between segments if non-overlapping). Mark confidence on each
+      auto-resolution (high/medium/low). Escalate anything needing editorial decision.
+
+      Write output/conflict-report.json:
+      {
+        "scan_timestamp": "...",
+        "total_conflicts": N,
+        "critical_conflicts": [...],
+        "warnings": [...],
+        "auto_resolved": [{ "conflict_type", "description", "resolution", "confidence" }],
+        "needs_human": [{ "conflict_type", "description", "recommended_action" }]
+      }
+    capabilities:
+      mutates_state: true
+      writes_files: true
+
+  review-schedule:
+    mode: agent
+    agent: schedule-reviewer
+    directive: |
+      Review the complete broadcast schedule package and make the production lock decision.
+
+      Read all output files: parsed-lineup.json, runtimes.json, crew-schedule.json,
+      rundown.json, rundown.md, conflict-report.json.
+
+      Apply these acceptance criteria (all must pass for 'advance'):
+      ✓ conflict-report.json has zero items in needs_human list
+      ✓ conflict-report.json has zero critical_conflicts (or all are auto-resolved)
+      ✓ Total runtime is within ±90 seconds of slot_seconds
+      ✓ Every segment has all required roles filled (zero unresolved in crew-schedule.json)
+      ✓ No crew member is in overtime or short-turnaround violation
+      ✓ Rundown is complete (has all segments, proper TC, BUMP rows, correct total)
+      ✓ Commercial breaks: none in first 5 min or last 5 min, ≥8 min between breaks
+
+      If any criterion fails:
+      - Crew issues (missing roles, overtime, double-booking) → verdict: rework, target: assign-crew
+      - Timing/rundown issues (overrun, TC errors, missing BUMP) → verdict: rework, target: generate-rundown
+      - Unresolved conflicts → verdict: rework, target: resolve-conflicts
+      - Structural infeasibility (>10 min overrun, >3 critical roles missing) → verdict: fail
+
+      Emit the decision contract fields: verdict, reasoning, issues (list), confidence (float 0-1).
+    capabilities:
+      mutates_state: false
+      writes_files: false
+    decision_contract:
+      required_fields: [verdict, reasoning, issues, confidence]
+
+  generate-reports:
+    mode: agent
+    agent: reporter
+    directive: |
+      Generate all final distribution documents for the locked broadcast schedule.
+
+      Read output/rundown.json and output/crew-schedule.json.
+      Also read config/crew-roster.yaml for contact info, department groupings.
+
+      Create these four documents:
+
+      1. output/call-sheet.md
+         - Header: Show title, air date, call times, location/studio
+         - Table grouped by department (Talent, Camera, Audio, Lighting, Graphics, Production)
+         - Each row: Name, Role, Call Time, On-Air/Setup Time, Wrap Time, Segments
+         - Footer: Emergency contacts, parking info, catering times
+
+      2. output/master-rundown.md
+         - Clean print version of the rundown table
+         - Columns: CUE | TITLE | TYPE | TALENT | DUR | RUNNING | BACK | TRANS | NOTES
+         - Commercial break rows with spot count and network cue
+         - Total runtime at bottom
+
+      3. output/equipment-list.md
+         - Grouped by department: Cameras, Audio, Lighting, Graphics, Playback
+         - For each item: Quantity, Unit ID(s), Location, Setup Time, Operator
+         - Note any items shared across segments (with schedule of when they move)
+
+      4. output/production-summary.md
+         - Show title, episode/date, network, air time, slot duration
+         - Total runtime, segment count, commercial break count, total spot time
+         - Crew count by department
+         - Key contacts (EP, TD, Floor Director, Anchor)
+         - Any unresolved day-of notes or pending approvals
+         - Sign-off line for EP approval
+
+      Use clean markdown formatting. Tables should be aligned. Bold critical times.
+    capabilities:
+      mutates_state: true
+      writes_files: true
+      requires_commit: false
+
+  generate-weekly-calendar:
+    mode: agent
+    agent: reporter
+    directive: |
+      Generate a weekly production calendar summarizing the week's broadcast schedule.
+
+      Read all files under output/ to understand what shows are scheduled.
+      Read config/show-template.yaml for standard show formats.
+
+      Create output/weekly-calendar.md with:
+      - Week header (Mon-Sun dates)
+      - Day-by-day table: Date | Show Title | Slot | Air Time | Status | EP | Key Notes
+      - Summary statistics: total air hours, total crew-days, commercial inventory
+      - Next week outlook: any pre-production deadlines, talent bookings, equipment reservations
+      - Utilization stats: crew utilization % by department, equipment utilization %
+
+      Format for email distribution to production management.
+    capabilities:
+      mutates_state: true
+      writes_files: true

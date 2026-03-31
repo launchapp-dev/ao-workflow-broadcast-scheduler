@@ -1,0 +1,37 @@
+union_rules:
+  AFTRA:
+    max_shift_hours: 8
+    min_break_minutes: 30
+    overtime_threshold_hours: 8
+    overtime_multiplier: 1.5
+    double_time_threshold_hours: 12
+    turnaround_hours: 12
+    notes: "American Federation of Television and Radio Artists"
+
+  IATSE:
+    max_shift_hours: 10
+    min_break_minutes: 30
+    overtime_threshold_hours: 8
+    overtime_multiplier: 1.5
+    double_time_threshold_hours: 12
+    turnaround_hours: 10
+    meal_penalty_interval_hours: 6
+    notes: "International Alliance of Theatrical Stage Employees"
+
+  DGA:
+    max_shift_hours: 12
+    min_break_minutes: 30
+    overtime_threshold_hours: 8
+    overtime_multiplier: 1.5
+    double_time_threshold_hours: 14
+    turnaround_hours: 9
+    notes: "Directors Guild of America"
+
+  non-union:
+    max_shift_hours: 10
+    min_break_minutes: 20
+    overtime_threshold_hours: 10
+    overtime_multiplier: 1.0
+    double_time_threshold_hours: 999
+    turnaround_hours: 8
+    notes: "Non-union production staff"

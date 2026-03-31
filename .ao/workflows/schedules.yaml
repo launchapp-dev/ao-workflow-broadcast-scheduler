@@ -1,0 +1,10 @@
+schedules:
+  - id: daily-call-sheet-gen
+    cron: "0 6 * * 1-6"
+    workflow_ref: daily-call-sheet
+    enabled: true
+
+  - id: weekly-production-calendar
+    cron: "0 8 * * 1"
+    workflow_ref: weekly-production-calendar
+    enabled: true

@@ -1,0 +1,38 @@
+show_formats:
+  30min:
+    slot_seconds: 1800
+    commercial_breaks: 2
+    max_break_duration_seconds: 180
+    min_gap_between_breaks_seconds: 480
+    no_break_first_seconds: 300
+    no_break_last_seconds: 300
+
+  60min:
+    slot_seconds: 3600
+    commercial_breaks: 3
+    max_break_duration_seconds: 210
+    min_gap_between_breaks_seconds: 480
+    no_break_first_seconds: 300
+    no_break_last_seconds: 300
+
+  90min:
+    slot_seconds: 5400
+    commercial_breaks: 5
+    max_break_duration_seconds: 210
+    min_gap_between_breaks_seconds: 480
+    no_break_first_seconds: 300
+    no_break_last_seconds: 300
+
+transition_defaults:
+  live_to_package: DISSOLVE
+  package_to_live: CUT
+  live_to_live: CUT
+  to_commercial: CUT
+  from_commercial: CUT
+  to_credits: DISSOLVE
+
+segment_type_defaults:
+  bumper_duration_seconds: 10
+  commercial_spot_duration_seconds: 30
+  credits_duration_seconds: 30
+  cold_open_duration_seconds: 30

@@ -1,0 +1,229 @@
+show_id: "EVENING-NEWS-2026-04-01"
+show_title: "Evening News at Six"
+network: "WCN"
+air_date: "2026-04-01"
+air_time: "18:00"
+slot_seconds: 3600
+format: 60min
+
+segments:
+  - id: seg-001
+    title: "Cold Open"
+    type: bumper
+    planned_duration_seconds: 30
+    requires_roles: [anchor, camera-op, teleprompter-op, technical-director]
+    equipment: [cam-studio-1, cam-studio-2, teleprompter-main, graphics-system]
+    guests: []
+    special_requirements:
+      - lower-third: "Evening News at Six"
+      - graphics: open-billboard
+
+  - id: seg-002
+    title: "Top Stories Block — Lead Story"
+    type: live
+    planned_duration_seconds: 240
+    requires_roles: [anchor, camera-op, graphics-op, teleprompter-op, technical-director, floor-director]
+    equipment: [cam-studio-1, cam-studio-2, cam-studio-3, teleprompter-main, graphics-system]
+    guests: []
+    special_requirements:
+      - lower-third: anchor name + "Breaking News" tag
+      - graphics: fullscreen maps x2
+      - prompter: on
+
+  - id: seg-003
+    title: "Top Stories — Live Reporter Hit (City Hall)"
+    type: live
+    planned_duration_seconds: 120
+    requires_roles: [anchor, reporter, camera-op, audio-engineer, technical-director]
+    equipment: [cam-studio-1, cam-field-1, mic-wireless-kit]
+    guests: []
+    special_requirements:
+      - live-shot: "City Hall exterior"
+      - IFB: reporter earpiece
+      - lower-third: reporter name + location
+
+  - id: seg-004
+    title: "Top Stories — Package: Budget Crisis"
+    type: package
+    planned_duration_seconds: 180
+    requires_roles: [anchor, reporter, graphics-op, technical-director]
+    equipment: [cam-studio-1, graphics-system, playout-server]
+    guests: []
+    special_requirements:
+      - vo-sot: package plays from server
+      - lower-third: reporter byline
+
+  - id: seg-005
+    title: "Top Stories — Breaking News Update"
+    type: live
+    planned_duration_seconds: 90
+    requires_roles: [anchor, camera-op, graphics-op, teleprompter-op, technical-director, floor-director]
+    equipment: [cam-studio-1, cam-studio-2, teleprompter-main, graphics-system]
+    guests: []
+    special_requirements:
+      - lower-third: "Breaking News"
+      - prompter: on
+
+  - id: seg-006
+    title: "Bumper to Break A"
+    type: bumper
+    planned_duration_seconds: 10
+    requires_roles: [anchor, camera-op, graphics-op, technical-director]
+    equipment: [cam-studio-1, graphics-system]
+    guests: []
+    special_requirements:
+      - lower-third: "Coming Up" tag
+
+  - id: seg-007
+    title: "Commercial Break A"
+    type: commercial
+    planned_duration_seconds: 210
+    requires_roles: [technical-director]
+    equipment: [playout-server]
+    guests: []
+    special_requirements:
+      - spots: 7
+      - network-cue: "18:11:00"
+
+  - id: seg-008
+    title: "Back from Break A Bumper"
+    type: bumper
+    planned_duration_seconds: 10
+    requires_roles: [anchor, camera-op, graphics-op, technical-director]
+    equipment: [cam-studio-1, graphics-system]
+    guests: []
+    special_requirements: []
+
+  - id: seg-009
+    title: "Weather Segment"
+    type: live
+    planned_duration_seconds: 240
+    requires_roles: [weather-anchor, camera-op, graphics-op, technical-director, floor-director]
+    equipment: [cam-studio-2, cam-studio-3, graphics-system, virtual-set]
+    guests: []
+    special_requirements:
+      - virtual-set: weather map chromakey
+      - lower-third: meteorologist name
+      - graphics: 5-day forecast, radar loop, weather alerts
+
+  - id: seg-010
+    title: "Feature Interview — Tech CEO"
+    type: live
+    planned_duration_seconds: 480
+    requires_roles: [anchor, camera-op, audio-engineer, graphics-op, teleprompter-op, technical-director, floor-director]
+    equipment: [cam-studio-1, cam-studio-2, cam-studio-3, mic-wireless-kit, teleprompter-main, graphics-system]
+    guests:
+      - name: "Alex Rivera"
+        title: "CEO, NovaTech Systems"
+        makeup_call: "17:00"
+        green_room: "Studio B"
+    special_requirements:
+      - two-shot: anchor + guest at desk
+      - lower-thirds: guest name + title (hold 5s)
+      - graphics: company logo card
+      - prompter: off (interview format)
+
+  - id: seg-011
+    title: "Bumper to Break B"
+    type: bumper
+    planned_duration_seconds: 10
+    requires_roles: [anchor, camera-op, graphics-op, technical-director]
+    equipment: [cam-studio-1, graphics-system]
+    guests: []
+    special_requirements:
+      - lower-third: "More After the Break"
+
+  - id: seg-012
+    title: "Commercial Break B"
+    type: commercial
+    planned_duration_seconds: 210
+    requires_roles: [technical-director]
+    equipment: [playout-server]
+    guests: []
+    special_requirements:
+      - spots: 7
+      - network-cue: "18:21:10"
+
+  - id: seg-013
+    title: "Back from Break B Bumper"
+    type: bumper
+    planned_duration_seconds: 10
+    requires_roles: [anchor, camera-op, graphics-op, technical-director]
+    equipment: [cam-studio-1, graphics-system]
+    guests: []
+    special_requirements: []
+
+  - id: seg-014
+    title: "Sports Roundup"
+    type: live
+    planned_duration_seconds: 360
+    requires_roles: [reporter, camera-op, graphics-op, technical-director, floor-director]
+    equipment: [cam-studio-2, cam-studio-3, graphics-system, playout-server]
+    guests: []
+    special_requirements:
+      - lower-third: sports anchor name
+      - graphics: scores overlay, standings graphic
+      - package: highlight reel from playout server
+
+  - id: seg-015
+    title: "Bumper to Break C"
+    type: bumper
+    planned_duration_seconds: 10
+    requires_roles: [anchor, camera-op, graphics-op, technical-director]
+    equipment: [cam-studio-1, graphics-system]
+    guests: []
+    special_requirements: []
+
+  - id: seg-016
+    title: "Commercial Break C"
+    type: commercial
+    planned_duration_seconds: 180
+    requires_roles: [technical-director]
+    equipment: [playout-server]
+    guests: []
+    special_requirements:
+      - spots: 6
+      - network-cue: "18:32:40"
+
+  - id: seg-017
+    title: "Back from Break C Bumper"
+    type: bumper
+    planned_duration_seconds: 10
+    requires_roles: [anchor, camera-op, graphics-op, technical-director]
+    equipment: [cam-studio-1, graphics-system]
+    guests: []
+    special_requirements: []
+
+  - id: seg-018
+    title: "Kicker — Human Interest Story"
+    type: package
+    planned_duration_seconds: 90
+    requires_roles: [anchor, camera-op, technical-director]
+    equipment: [cam-studio-1, playout-server]
+    guests: []
+    special_requirements:
+      - vo-sot: warm, upbeat kicker package
+      - lower-third: story location
+
+  - id: seg-019
+    title: "Closing / Sign-Off"
+    type: live
+    planned_duration_seconds: 60
+    requires_roles: [anchor, camera-op, graphics-op, teleprompter-op, technical-director, floor-director]
+    equipment: [cam-studio-1, cam-studio-2, teleprompter-main, graphics-system]
+    guests: []
+    special_requirements:
+      - two-shot: both anchors
+      - lower-third: "Evening News" logo card
+      - prompter: on
+
+  - id: seg-020
+    title: "Credits Roll"
+    type: credits
+    planned_duration_seconds: 30
+    requires_roles: [technical-director, graphics-op]
+    equipment: [graphics-system, playout-server]
+    guests: []
+    special_requirements:
+      - graphics: full-screen credits crawl
+      - audio: theme music out

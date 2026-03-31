@@ -1,0 +1,97 @@
+equipment:
+  cameras:
+    - id: cam-studio-1
+      type: studio-camera
+      model: "Sony HDC-3500"
+      location: "Studio A - Camera 1 position"
+      status: available
+      quantity: 1
+
+    - id: cam-studio-2
+      type: studio-camera
+      model: "Sony HDC-3500"
+      location: "Studio A - Camera 2 position"
+      status: available
+      quantity: 1
+
+    - id: cam-studio-3
+      type: studio-camera
+      model: "Sony HDC-3500"
+      location: "Studio A - Camera 3 position (jib)"
+      status: available
+      quantity: 1
+
+    - id: cam-field-1
+      type: field-camera
+      model: "Sony PXW-Z750"
+      location: "Field Unit 1"
+      status: available
+      quantity: 1
+
+    - id: cam-field-2
+      type: field-camera
+      model: "Sony PXW-Z750"
+      location: "Field Unit 2"
+      status: available
+      quantity: 1
+
+  audio:
+    - id: mic-wireless-kit
+      type: wireless-mic
+      model: "Sennheiser EW 500 G4"
+      location: "Audio Bay"
+      status: available
+      quantity: 6
+
+    - id: audio-console
+      type: audio-console
+      model: "Calrec Apollo"
+      location: "Master Control"
+      status: available
+      quantity: 1
+
+    - id: ifb-system
+      type: IFB
+      model: "Clear-Com FreeSpeak II"
+      location: "Audio Bay"
+      status: available
+      quantity: 1
+
+  graphics:
+    - id: graphics-system
+      type: graphics
+      model: "Chyron Hyper X"
+      location: "Graphics Station"
+      status: available
+      quantity: 1
+
+    - id: virtual-set
+      type: virtual-set
+      model: "Brainstorm Infinity Set"
+      location: "Studio A"
+      status: available
+      quantity: 1
+
+  prompter:
+    - id: teleprompter-main
+      type: teleprompter
+      model: "Autoscript WinPlus-IP"
+      location: "Studio A - Anchor desk"
+      status: available
+      quantity: 1
+
+  lighting:
+    - id: lighting-rig-main
+      type: lighting-rig
+      model: "LED Studio Package"
+      location: "Studio A - Grid"
+      status: available
+      quantity: 4
+
+  playback:
+    - id: playout-server
+      type: playout
+      model: "Grass Valley K2"
+      location: "Master Control"
+      status: available
+      quantity: 1

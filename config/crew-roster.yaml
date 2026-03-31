@@ -1,0 +1,187 @@
+crew:
+  - id: crew-001
+    name: "Sarah Chen"
+    department: talent
+    skills: [anchor, host]
+    union: AFTRA
+    max_shift_hours: 8
+    min_break_minutes: 30
+    availability:
+      start: "14:00"
+      end: "23:00"
+
+  - id: crew-002
+    name: "Marcus Williams"
+    department: talent
+    skills: [anchor, host]
+    union: AFTRA
+    max_shift_hours: 8
+    min_break_minutes: 30
+    availability:
+      start: "14:00"
+      end: "23:00"
+
+  - id: crew-003
+    name: "Elena Rodriguez"
+    department: talent
+    skills: [reporter, correspondent]
+    union: AFTRA
+    max_shift_hours: 10
+    min_break_minutes: 20
+    availability:
+      start: "12:00"
+      end: "22:00"
+
+  - id: crew-004
+    name: "James Park"
+    department: talent
+    skills: [reporter, correspondent]
+    union: AFTRA
+    max_shift_hours: 10
+    min_break_minutes: 20
+    availability:
+      start: "13:00"
+      end: "22:00"
+
+  - id: crew-005
+    name: "Aisha Johnson"
+    department: talent
+    skills: [reporter, weather-anchor]
+    union: AFTRA
+    max_shift_hours: 8
+    min_break_minutes: 20
+    availability:
+      start: "14:00"
+      end: "22:00"
+
+  - id: crew-006
+    name: "Tom Okafor"
+    department: camera
+    skills: [camera-op, studio-camera]
+    union: IATSE
+    max_shift_hours: 10
+    min_break_minutes: 30
+    availability:
+      start: "15:00"
+      end: "01:00"
+
+  - id: crew-007
+    name: "Linda Nguyen"
+    department: camera
+    skills: [camera-op, studio-camera, jib-op]
+    union: IATSE
+    max_shift_hours: 10
+    min_break_minutes: 30
+    availability:
+      start: "15:00"
+      end: "01:00"
+
+  - id: crew-008
+    name: "Derek Mason"
+    department: camera
+    skills: [camera-op, studio-camera, handheld]
+    union: IATSE
+    max_shift_hours: 10
+    min_break_minutes: 30
+    availability:
+      start: "15:00"
+      end: "01:00"
+
+  - id: crew-009
+    name: "Priya Sharma"
+    department: camera
+    skills: [camera-op, field-camera, ENG]
+    union: IATSE
+    max_shift_hours: 10
+    min_break_minutes: 30
+    availability:
+      start: "08:00"
+      end: "20:00"
+
+  - id: crew-010
+    name: "Carlos Mendez"
+    department: audio
+    skills: [audio-engineer, boom-op, IFB]
+    union: IATSE
+    max_shift_hours: 10
+    min_break_minutes: 30
+    availability:
+      start: "15:00"
+      end: "02:00"
+
+  - id: crew-011
+    name: "Rachel Kim"
+    department: audio
+    skills: [audio-engineer, A1, mixing]
+    union: IATSE
+    max_shift_hours: 10
+    min_break_minutes: 30
+    availability:
+      start: "15:00"
+      end: "02:00"
+
+  - id: crew-012
+    name: "Ben Torres"
+    department: production
+    skills: [floor-director, stage-manager]
+    union: DGA
+    max_shift_hours: 12
+    min_break_minutes: 30
+    availability:
+      start: "14:00"
+      end: "02:00"
+
+  - id: crew-013
+    name: "Mia Tanaka"
+    department: production
+    skills: [teleprompter-op, PA]
+    union: non-union
+    max_shift_hours: 10
+    min_break_minutes: 20
+    availability:
+      start: "15:00"
+      end: "23:00"
+
+  - id: crew-014
+    name: "Greg Sullivan"
+    department: graphics
+    skills: [graphics-op, CG-op, Chyron]
+    union: IATSE
+    max_shift_hours: 10
+    min_break_minutes: 30
+    availability:
+      start: "15:00"
+      end: "02:00"
+
+  - id: crew-015
+    name: "Fatima Al-Hassan"
+    department: lighting
+    skills: [lighting-tech, gaffer]
+    union: IATSE
+    max_shift_hours: 10
+    min_break_minutes: 30
+    availability:
+      start: "14:00"
+      end: "01:00"
+
+  - id: crew-016
+    name: "Owen Bryant"
+    department: production
+    skills: [technical-director, TD, switcher]
+    union: IATSE
+    max_shift_hours: 10
+    min_break_minutes: 30
+    availability:
+      start: "15:00"
+      end: "02:00"
+
+  - id: crew-017
+    name: "Nadia Petrov"
+    department: production
+    skills: [producer, EP, show-producer]
+    union: non-union
+    max_shift_hours: 14
+    min_break_minutes: 30
+    availability:
+      start: "12:00"
+      end: "02:00"
